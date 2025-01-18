@@ -1,0 +1,84 @@
+{% extends 'includes/base_anon.html' %}
+{% load static %}
+
+{% block title %}Login - Personal Manager{% endblock %}
+
+{% block content %}
+<body style="background: linear-gradient(to bottom, #1e1e2f, #2d2a91); color: #fff;">
+
+    <div class="container-fluid d-flex justify-content-center align-items-center vh-100">
+        <div class="row justify-content-center w-100">
+            <div class="col-md-5 col-lg-4">
+                <!-- Login card -->
+                <div class="card shadow-lg border-0 rounded-lg" style="background: #2a2a44; color: #fff;">
+                    <!-- Card header -->
+                    <div class="card-header text-center" style="background: linear-gradient(to right, #4e73df, #6a5acd);">
+                        <h4 class="mb-0 fw-bold">
+                            Login to Personal Manager
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="24" height="24" stroke="red" fill="white" stroke-width="4" style="filter: drop-shadow(0px 0px 4px rgba(255, 255, 255, 0.8));">
+                                <!--!Font Awesome Free 6.7.1 by @fontawesome - https://fontawesome.com -->
+                                <path d="M47.6 300.4L228.3 469.1c7.5 7 17.4 10.9 27.7 10.9s20.2-3.9 27.7-10.9L464.4 300.4c30.4-28.3 47.6-68 47.6-109.5v-5.8c0-69.9-50.5-129.5-119.4-141C347 36.5 300.6 51.4 268 84L256 96 244 84c-32.6-32.6-79-47.5-124.6-39.9C50.5 55.6 0 115.2 0 185.1v5.8c0 41.5 17.2 81.2 47.6 109.5z"/>
+                            </svg>
+                        </h4>
+                    </div>
+
+                    <!-- Card body -->
+                    <div class="card-body p-4">
+                        <!-- Error messages -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger" role="alert">
+                            <strong>Error!</strong> Invalid login or password.
+                        </div>
+                        {% endif %}
+
+                        <!-- Login form -->
+                        <form method="post" action="{% url 'login' %}">
+                            {% csrf_token %}
+                            
+                            <!-- Render all fields in the form -->
+                            {% for field in form %}
+                            <div class="mb-4">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in field.errors %}
+                                    <p>{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                            
+                            <!-- Submit button -->
+                            <div class="text-center mt-4">
+                                <button type="submit" class="btn btn-gradient text-white fw-bold px-4 py-2" style="
+                                    background: linear-gradient(to right, #6a5acd, #4e73df);
+                                    border: none;
+                                    border-radius: 6px;
+                                    font-size: 1rem;
+                                    transition: all 0.2s ease-in-out;
+                                    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+                                " onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 5px 10px rgba(0, 0, 0, 0.3)';" 
+                                onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 3px 6px rgba(0, 0, 0, 0.2)';">
+                                    Login
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <a href="{% url 'password_reset' %}" class="text-decoration-none text-white-50">Forgot your password?</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 text-white-50 small">
+                    <p>&copy; 2024 Personal Manager. All Rights Reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+{% endblock %}

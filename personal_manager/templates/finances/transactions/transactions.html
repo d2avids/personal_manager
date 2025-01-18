@@ -1,0 +1,429 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+
+{% block title %} Transactions {% endblock %}
+
+{% block content %}
+    <style>
+        .highlight-amount,
+        .highlight-currency {
+            font-weight: 700;
+            color: #007bff;
+        }
+
+        .highlight-category,
+        .highlight-subcategory,
+        .highlight-project {
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        #dynamicFormContainer, #transactionsList {
+            margin-top: 1.5rem;
+        }
+
+        .action-buttons {
+            white-space: nowrap;
+        }
+
+        .button-group {
+            gap: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 576px) {
+            .button-group {
+                align-content: center;
+                justify-content: flex-start;
+                margin-top: 1rem;
+            }
+
+            .button-group a {
+                flex: 1 1 100%;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <div class="container-fluid px-3">
+        <div class="row gx-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                            <h2 class="fw-bold text-start mb-3 mb-md-0">My Transactions</h2>
+                            <div class="button-group">
+                                <a href="{% url 'finances:projects:list' %}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-cogs me-1"></i> Manage Projects
+                                </a>
+                                <a href="#" class="btn btn-sm btn-info">
+                                    <i class="fas fa-tags me-1"></i> Manage Categories
+                                </a>
+                            </div>
+                        </div>
+                        <div class="row row-cols-2 row-cols-sm-4 gx-3 gy-3">
+                            <div class="col custom-mb">
+                                <button id="toggleProjectFormBtn" class="btn btn-primary btn-sm w-100 text-nowrap fs-6">
+                                    <i class="fas fa-project-diagram me-2"></i> Add Project
+                                </button>
+                            </div>
+                            <div class="col custom-mb">
+                                <button id="toggleCategoryFormBtn"
+                                        class="btn btn-primary btn-sm w-100 text-nowrap fs-6">
+                                    <i class="fas fa-tags me-2"></i> Add Category
+                                </button>
+                            </div>
+                            <div class="col custom-mb">
+                                <button id="toggleSubcategoryFormBtn"
+                                        class="btn btn-primary btn-sm w-100 text-nowrap fs-6">
+                                    <i class="fas fa-tag me-2"></i> Add Subcategory
+                                </button>
+                            </div>
+                            <div class="col custom-mb">
+                                <button id="toggleTransactionFormBtn"
+                                        class="btn btn-primary btn-sm w-100 text-nowrap fs-6">
+                                    <i class="fas fa-plus-circle me-2"></i> Add Transaction
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="dynamicFormContainer" style="display: none;"></div>
+
+                        <div id="filtersContainer" class="mt-3">
+                            <form id="filterForm" method="get">
+                                <!-- Filters Row -->
+                                <div class="d-flex flex-wrap" style="gap: 0.5rem; margin: -0.25rem;">
+                                    <!-- Project Filter -->
+                                    <div style="flex: 1 1 calc(50% - 0.5rem); min-width: 200px; padding: 0.25rem;">
+                                        <select id="projectFilter" name="project_id" class="form-control">
+                                            <option value="-1" {% if project_id == '-1' %}selected{% endif %}>All
+                                                Projects
+                                            </option>
+                                            {% for project in projects %}
+                                                <option value="{{ project.id }}"
+                                                        {% if project_id|stringformat:"s" == project.id|stringformat:"s" %}selected{% endif %}>
+                                                    {{ project.name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <!-- Category Filter -->
+                                    <div style="flex: 1 1 calc(50% - 0.5rem); min-width: 200px; padding: 0.25rem;">
+                                        <select id="categoryFilter" name="category_id" class="form-control">
+                                            <option value="-1" {% if category_id == '-1' %}selected{% endif %}>All
+                                                Categories
+                                            </option>
+                                            {% for category in categories %}
+                                                <option value="{{ category.id }}"
+                                                        {% if category_id|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>
+                                                    {{ category.name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <!-- Subcategory Filter -->
+                                    <div style="flex: 1 1 calc(50% - 0.5rem); min-width: 200px; padding: 0.25rem;">
+                                        <select id="subcategoryFilter" name="subcategory_id" class="form-control"
+                                                {% if not subcategories or category_id == '-1' %}disabled{% endif %}>
+                                            <option value="-1" {% if subcategory_id == '-1' %}selected{% endif %}>All
+                                                Subcategories
+                                            </option>
+                                            {% if subcategories %}
+                                                {% for subcategory in subcategories %}
+                                                    <option value="{{ subcategory.id }}"
+                                                            {% if subcategory_id|stringformat:"s" == subcategory.id|stringformat:"s" %}selected{% endif %}>
+                                                        {{ subcategory.name }}
+                                                    </option>
+                                                {% endfor %}
+                                            {% endif %}
+                                        </select>
+                                    </div>
+                                    <!-- Type Filter -->
+                                    <div style="flex: 1 1 calc(50% - 0.5rem); min-width: 200px; padding: 0.25rem;">
+                                        <select id="typeFilter" name="type" class="form-control">
+                                            <option value="-1" {% if type == '-1' %}selected{% endif %}>All Types
+                                            </option>
+                                            <option value="income" {% if type == 'income' %}selected{% endif %}>Income
+                                            </option>
+                                            <option value="expense" {% if type == 'expense' %}selected{% endif %}>
+                                                Expense
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div id="transactionsList">
+                            {% if transactions %}
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover align-middle text-center">
+                                        <thead>
+                                        <tr>
+                                            <th scope="col">Amount</th>
+                                            <th scope="col">Currency</th>
+                                            <th scope="col">Project</th>
+                                            <th scope="col">Category</th>
+                                            <th scope="col">Subcategory</th>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Type</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        {% for transaction in transactions %}
+                                            <tr>
+                                                <td class="highlight-amount">{{ transaction.amount }}</td>
+                                                <td class="highlight-currency">{{ transaction.currency }}</td>
+                                                <td class="highlight-project">{{ transaction.project.name }}</td>
+                                                <td class="highlight-category">{{ transaction.category.name }}</td>
+                                                <td class="highlight-subcategory">{% if transaction.subcategory %}
+                                                    {{ transaction.subcategory.name }}{% else %}-{% endif %}</td>
+                                                <td>{{ transaction.transaction_datetime|date:"M d, Y H:i" }}</td>
+                                                <td>
+                                                    {% if transaction.is_income %}
+                                                        <span class="income-icon" title="Income">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+                                                                 class="bi bi-arrow-up-short" viewBox="0 0 16 16">
+                                                                <path fill-rule="evenodd"
+                                                                      d="M8 12a.5.5 0 0 1-.5-.5V4.707L5.854 7.354a.5.5 0 1 1-.708-.708l3-3a.498.498 0 0 1 .708 0l3 3a.5.5 0 1 1-.708.708L8.5 4.707V11.5A.5.5 0 0 1 8 12z"/>
+                                                            </svg>
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="expense-icon" title="Expense">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor"
+                                                                 class="bi bi-arrow-down-short" viewBox="0 0 16 16">
+                                                                <path fill-rule="evenodd"
+                                                                      d="M8 4a.5.5 0 0 1 .5.5v6.793l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.498.498 0 0 1-.708 0l-3-3a.5.5 0 1 1-.708-.708L7.5 11.293V4.5A.5.5 0 0 1 8 4z"/>
+                                                            </svg>
+                                                        </span>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="action-buttons">
+                                                    <a href="{% url 'finances:transactions:edit' transaction.id %}"
+                                                       class="btn btn-sm btn-warning d-inline-flex align-items-center justify-content-center me-1">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <a href="{% url 'finances:transactions:delete' transaction.id %}"
+                                                       class="btn btn-sm btn-danger d-inline-flex align-items-center justify-content-center">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="alert alert-info text-center mt-3">No transactions yet. Add one above!</div>
+                            {% endif %}
+                        </div>
+                        {% include 'includes/pagination.html' %}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+<script>
+    // ----------------- TOGGLING LOGIC ---------------------
+    const formContainer = document.getElementById('dynamicFormContainer');
+    let currentlyOpenFormBtn = null;
+
+    function toggleForm(buttonId, url) {
+        const btn = document.getElementById(buttonId);
+
+        // If the same button was clicked and the form is open, close it
+        if (currentlyOpenFormBtn === buttonId && formContainer.style.display !== 'none') {
+            formContainer.style.display = 'none';
+            formContainer.innerHTML = '';
+            btn.innerHTML = btn.getAttribute('data-default-label');
+            currentlyOpenFormBtn = null;
+            btn.blur();
+            return;
+        }
+
+        // If another button was previously open, reset that one
+        if (currentlyOpenFormBtn && currentlyOpenFormBtn !== buttonId) {
+            const prevBtn = document.getElementById(currentlyOpenFormBtn);
+            prevBtn.innerHTML = prevBtn.getAttribute('data-default-label');
+        }
+
+        // Fetch the partial from the server as JSON
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.form_html) {
+                formContainer.innerHTML = data.form_html;
+                formContainer.style.display = 'block';
+                btn.innerHTML = '<i class="fas fa-times"></i> Cancel';
+                currentlyOpenFormBtn = buttonId;
+                initializeTransactionFormScripts();
+            }
+        })
+        .catch(error => console.error('Error loading form:', error));
+    }
+
+    // These lines set the default labels for your "Add" buttons
+    document.getElementById('toggleProjectFormBtn').setAttribute(
+      'data-default-label',
+      '<i class="fas fa-project-diagram"></i> Add Project'
+    );
+    document.getElementById('toggleCategoryFormBtn').setAttribute(
+      'data-default-label',
+      '<i class="fas fa-tags"></i> Add Category'
+    );
+    document.getElementById('toggleSubcategoryFormBtn').setAttribute(
+      'data-default-label',
+      '<i class="fas fa-tag"></i> Add Subcategory'
+    );
+    document.getElementById('toggleTransactionFormBtn').setAttribute(
+      'data-default-label',
+      '<i class="fas fa-plus-circle"></i> Add Transaction'
+    );
+
+    // Attach event listeners for your add buttons
+    document.getElementById('toggleProjectFormBtn').addEventListener('click', () => {
+        toggleForm('toggleProjectFormBtn', "{% url 'finances:projects:add_form' %}");
+    });
+    document.getElementById('toggleCategoryFormBtn').addEventListener('click', () => {
+        toggleForm('toggleCategoryFormBtn', "{% url 'finances:categories:add_form' %}");
+    });
+    document.getElementById('toggleSubcategoryFormBtn').addEventListener('click', () => {
+        toggleForm('toggleSubcategoryFormBtn', "{% url 'finances:categories:add_subcategory_form' %}");
+    });
+    document.getElementById('toggleTransactionFormBtn').addEventListener('click', () => {
+        toggleForm('toggleTransactionFormBtn', "{% url 'finances:transactions:add_form' %}");
+    });
+
+
+    // ----------------- FILTER LOGIC ---------------------
+    const filterForm = document.getElementById('filterForm');
+    const categoryFilter = document.getElementById('categoryFilter');
+    const subcategoryFilter = document.getElementById('subcategoryFilter');
+    const typeFilter = document.getElementById('typeFilter');
+    const projectFilter = document.getElementById('projectFilter');
+
+    projectFilter.addEventListener('change', () => filterForm.submit());
+    categoryFilter.addEventListener('change', () => {
+        const categoryId = categoryFilter.value;
+        if (categoryId === '-1') {
+            subcategoryFilter.innerHTML = '<option value="-1">All Subcategories</option>';
+            subcategoryFilter.disabled = true;
+            filterForm.submit();
+            return;
+        }
+        const subcategoriesUrl = "{% url 'finances:categories:subcategories_json' 0 %}".replace('0', categoryId);
+
+        fetch(subcategoriesUrl)
+          .then(resp => {
+            if (!resp.ok) throw new Error(`HTTP error! status: ${resp.status}`);
+            return resp.json();
+          })
+          .then(data => {
+            subcategoryFilter.innerHTML = '<option value="-1">All Subcategories</option>';
+            data.subcategories.forEach(sc => {
+                const option = document.createElement('option');
+                option.value = sc.id;
+                option.textContent = sc.name;
+                subcategoryFilter.appendChild(option);
+            });
+            subcategoryFilter.disabled = false;
+            filterForm.submit();
+          })
+          .catch(error => {
+            console.error('Error fetching subcategories:', error);
+          });
+    });
+    subcategoryFilter.addEventListener('change', () => filterForm.submit());
+    typeFilter.addEventListener('change', () => filterForm.submit());
+
+
+    // ----------------- FORM SUBMISSION SCRIPTS ---------------------
+    function initializeTransactionFormScripts() {
+        // 1) Attach the "submit" event to #transactionForm so we do an AJAX post.
+        const formContainer = document.getElementById('dynamicFormContainer');
+        const form = formContainer.querySelector('form');
+
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // stop normal HTML form submission
+
+            const url = form.getAttribute('action'); // e.g. /finances/transactions/add_form/
+            const formData = new FormData(form);
+
+            fetch(url, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                  'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // If success, either redirect or hide form
+                    if (data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    } else {
+                        // Just hide the form if you prefer
+                        formContainer.innerHTML = '';
+                        formContainer.style.display = 'none';
+                    }
+                } else {
+                    // If invalid, re-inject the partial with errors
+                    formContainer.innerHTML = data.form_html;
+                    // We must re-run initializeTransactionFormScripts so
+                    // the new form also has a "submit" event
+                    initializeTransactionFormScripts();
+                }
+            })
+            .catch(error => {
+                console.error('Error posting form:', error);
+            });
+        });
+
+        // 2) Attach the category->subcategory logic inside the form
+        const categorySelect = document.getElementById('categorySelect');
+        const subcategorySelect = document.getElementById('subcategorySelect');
+        if (categorySelect && subcategorySelect) {
+            categorySelect.addEventListener('change', () => {
+                const categoryId = categorySelect.value;
+                if (!categoryId) {
+                    subcategorySelect.innerHTML = '<option value="">---------</option>';
+                    subcategorySelect.disabled = true;
+                    return;
+                }
+                const subcategoriesUrl = "{% url 'finances:categories:subcategories_json' 0 %}".replace('0', categoryId);
+
+                fetch(subcategoriesUrl)
+                  .then(resp => {
+                    if (!resp.ok) throw new Error(`HTTP error! status: ${resp.status}`);
+                    return resp.json();
+                  })
+                  .then(data => {
+                    subcategorySelect.innerHTML = '<option value="">---------</option>';
+                    data.subcategories.forEach(sc => {
+                      const option = document.createElement('option');
+                      option.value = sc.id;
+                      option.textContent = sc.name;
+                      subcategorySelect.appendChild(option);
+                    });
+                    subcategorySelect.disabled = false;
+                  })
+                  .catch(error => {
+                    console.error('Transaction Form: Error fetching subcategories:', error);
+                  });
+            });
+        }
+    }
+</script>
+{% endblock %}

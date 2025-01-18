@@ -1,0 +1,80 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+
+{% block title %} {{ title }} {% endblock %}
+
+{% block content %}
+    <div id="transactionFormContainer" class="container mt-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <h4 class="card-title mb-4">{{ title }}</h4>
+
+                <form method="POST" id="project-form" action="{% url 'finances:projects:add' %}">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <strong>Please correct the following errors:</strong>
+                            <ul>
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {% for field in form.visible_fields %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                                {% if field.field.required %} <span class="text-danger">*</span> {% endif %}
+                            </label>
+                            {{ field }}
+
+                            {% if field.errors %}
+                                <div class="text-danger small">{{ field.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="id_ongoing" onclick="toggleEndDate()">
+                        <label class="form-check-label" for="id_ongoing">Project is ongoing</label>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary">Save</button>
+                        <a href="{% url 'finances:projects:list' %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            function toggleEndDateVisibility() {
+                const checkbox = document.getElementById('id_ongoing');
+                const endDatetimeContainer = document.querySelector('[for="id_end_datetime"]')?.closest('.mb-3');
+                const endDatetimeInput = document.getElementById('id_end_datetime');
+
+                if (checkbox && endDatetimeContainer) {
+                    if (checkbox.checked) {
+                        endDatetimeContainer.style.display = 'none';
+                        if (endDatetimeInput) {
+                            endDatetimeInput.value = '';
+                        }
+                    } else {
+                        endDatetimeContainer.style.display = 'block';
+                    }
+                }
+            }
+
+            const ongoingCheckbox = document.getElementById('id_ongoing');
+            if (ongoingCheckbox) {
+                ongoingCheckbox.addEventListener('change', toggleEndDateVisibility);
+                toggleEndDateVisibility();
+            }
+        });
+    </script>
+{% endblock %}

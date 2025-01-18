@@ -1,0 +1,27 @@
+[tool.poetry]
+name = "personal-manager"
+version = "0.1.0"
+description = ""
+authors = ["David Saidov <saidov2.david@gmail.com>"]
+readme = "README.md"
+package-mode = false
+
+[tool.poetry.dependencies]
+python = "^3.12"
+django = "^5.1.3"
+python-dotenv = "^1.0.1"
+gunicorn = "^23.0.0"
+psycopg2-binary = "^2.9.10"
+requests = "^2.32.3"
+djangorestframework = "^3.15.2"
+drf-spectacular = "^0.28.0"
+ccy = "^1.7.1"
+
+
+[tool.poetry.group.dev.dependencies]
+csscompressor = "^0.9.5"
+jsmin = "^3.0.1"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

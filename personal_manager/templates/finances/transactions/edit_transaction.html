@@ -1,0 +1,224 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+
+{% block title %} Edit Transaction {% endblock %}
+
+{% block content %}
+    <style>
+    </style>
+
+    <div class="container-fluid px-3" style="margin-top: -25px;">
+        <div class="row">
+            <div class="col-12 col-md-10 ms-3 mt-4">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h4 class="card-title mb-4">Edit Transaction</h4>
+                        <form method="POST" action="{% url 'finances:transactions:edit' object.id %}">
+                            {% csrf_token %}
+
+                            <!-- Project Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.project.id_for_label }}" class="form-label">
+                                    {{ form.project.label }}{% if form.project.field.required %}
+                                        <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.project }}
+                                {% if form.project.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.project.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Category Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    {{ form.category.label }}{% if form.category.field.required %}
+                                        <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                <select id="categorySelect" name="{{ form.category.html_name }}" class="form-control">
+                                    {% for value, label in form.category.field.choices %}
+                                        <option value="{{ value }}"
+                                                {% if form.category.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.category.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.category.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Subcategory Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.subcategory.id_for_label }}" class="form-label">
+                                    {{ form.subcategory.label }}{% if form.subcategory.field.required %}
+                                        <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                <select id="subcategorySelect" name="{{ form.subcategory.html_name }}"
+                                        class="form-control">
+                                    {% if form.subcategory.field.choices %}
+                                        {% for value, label in form.subcategory.field.choices %}
+                                            <option value="{{ value }}"
+                                                    {% if form.subcategory.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                                {% if form.subcategory.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.subcategory.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Currency Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.currency.id_for_label }}" class="form-label">
+                                    {{ form.currency.label }}{% if form.currency.field.required %}
+                                        <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.currency }}
+                                {% if form.currency.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.currency.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Amount Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">
+                                    {{ form.amount.label }}{% if form.amount.field.required %}
+                                        <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.amount.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Transaction Datetime Field -->
+                            <div class="mb-3">
+                                <label for="{{ form.transaction_datetime.id_for_label }}" class="form-label">
+                                    {{ form.transaction_datetime.label }}
+                                            {% if form.transaction_datetime.field.required %}
+                                                <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.transaction_datetime }}
+                                {% if form.transaction_datetime.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.transaction_datetime.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Transaction Type -->
+                            <div class="mb-3">
+                                <label class="form-label">Transaction Type <span class="text-danger">*</span></label>
+                                <div class="form-check">
+                                    <input type="radio" id="income" name="is_income" value="True"
+                                           class="form-check-input"
+                                           {% if form.is_income.value|stringformat:"s" == 'True' %}checked{% endif %}>
+                                    <label class="form-check-label" for="income">Income</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="radio" id="expense" name="is_income" value="False"
+                                           class="form-check-input"
+                                           {% if form.is_income.value|stringformat:"s" == 'False' %}checked{% endif %}>
+                                    <label class="form-check-label" for="expense">Expense</label>
+                                </div>
+                                {% if form.is_income.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.is_income.errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-primary">Update</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function initializeTransactionFormScripts() {
+            const categorySelect = document.getElementById('categorySelect');
+            const subcategorySelect = document.getElementById('subcategorySelect');
+
+            if (!categorySelect || !subcategorySelect) {
+                console.error('Category or Subcategory selects not found in transaction form.');
+                return;
+            }
+
+            categorySelect.addEventListener('change', () => {
+                const categoryId = categorySelect.value;
+
+                console.log('Edit Transaction Form: Category changed:', categoryId);
+
+                if (!categoryId) {
+                    subcategorySelect.innerHTML = '<option value="">---------</option>';
+                    subcategorySelect.disabled = true;
+                    return;
+                }
+
+                const subcategoriesUrl = `{% url 'finances:categories:subcategories_json' 0 %}`.replace('0', categoryId);
+
+                console.log('Edit Transaction Form: Fetching subcategories from:', subcategoriesUrl);
+
+                fetch(subcategoriesUrl)
+                    .then((response) => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then((data) => {
+                        console.log('Edit Transaction Form: Fetched subcategories:', data);
+
+                        subcategorySelect.innerHTML = '<option value="">---------</option>';
+                        data.subcategories.forEach((subcategory) => {
+                            const option = document.createElement('option');
+                            option.value = subcategory.id;
+                            option.textContent = subcategory.name;
+                            subcategorySelect.appendChild(option);
+                        });
+
+                        subcategorySelect.disabled = false;
+                        console.log('Edit Transaction Form: Subcategory select enabled.');
+                    })
+                    .catch((error) => {
+                        console.error('Edit Transaction Form: Error fetching subcategories:', error);
+                    });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTransactionFormScripts();
+        });
+    </script>
+{% endblock %}

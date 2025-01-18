@@ -1,0 +1,92 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+{% block title %} {{ title }} {% endblock %}
+
+{% block content %}
+    <style>
+        .highlight-name {
+            font-weight: 700;
+            color: #007bff;
+        }
+
+        .highlight-description {
+            font-weight: 400;
+            color: #343a40;
+        }
+
+        .action-buttons {
+            white-space: nowrap;
+        }
+
+        .button-group {
+            gap: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 576px) {
+            .button-group {
+                align-content: center;
+                justify-content: flex-start;
+                margin-top: 1rem;
+            }
+
+            .button-group a {
+                flex: 1 1 100%;
+                text-align: center;
+            }
+        }
+    </style>
+
+    <div class="container-fluid px-3">
+        <div class="row gx-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                            <h2 class="fw-bold text-start mb-3 mb-md-0">{{ title }}</h2>
+                            <div class="button-group">
+                                <a href="{% url 'finances:projects:add' %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-plus-circle me-1"></i> Add New Project
+                                </a>
+                            </div>
+                        </div>
+
+                        {% if project %}
+                            <div class="list-group">
+                                {% for proj in project %}
+                                    <a href="{% url 'finances:projects:edit' proj.id %}"
+                                       class="list-group-item list-group-item-action mb-3">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h5 class="highlight-name">{{ proj.name }}</h5>
+                                            <div class="d-flex align-items-center">
+                                                <small class="text-muted">
+                                                    {{ proj.end_datetime|date:"M d, Y" }}{% if proj.is_ongoing %}
+                                                        (Ongoing){% endif %}</small>
+                                                <form action="{% url 'finances:projects:delete' proj.id %}" method="get"
+                                                      style="margin-left: 10px;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                        <p class="highlight-description mb-1 text-truncate">{{ proj.description }}</p>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info text-center mt-3">No projects found. <a
+                                    href="{% url 'finances:projects:add' %}" class="alert-link">Add a new project</a> to
+                                get started.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% include 'includes/pagination.html' %}
+
+    </div>
+
+{% endblock %}

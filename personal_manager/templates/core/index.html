@@ -1,0 +1,212 @@
+{% extends 'includes/base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <div class="container-fluid">
+
+        <!-- Header Section -->
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+            <p class="mb-0">Welcome, <strong>{{ user.get_full_name }}</strong>!</p>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <label for="startDate" class="form-label small">Start Date</label>
+                        <input type="date" id="startDate" class="form-control form-control-sm" placeholder="Start Date">
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <label for="endDate" class="form-label small">End Date</label>
+                        <input type="date" id="endDate" class="form-control form-control-sm" placeholder="End Date">
+                    </div>
+                    <div class="col-lg-4 col-md-6 mb-3">
+                        <label for="grouping" class="form-label small">Group Data By</label>
+                        <select id="grouping" class="form-control form-control-sm">
+                            <option value="week">Week</option>
+                            <option value="month" selected>Month</option>
+                            <option value="quarter">Quarter</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button id="applyFilters" class="btn btn-primary btn-sm">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat Cards Section -->
+        <div class="row">
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-primary shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                    Total Income
+                                </div>
+                                <div id="totalIncome" class="h5 mb-0 font-weight-bold text-gray-800">$0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-wallet fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-danger shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                    Total Expenses
+                                </div>
+                                <div id="totalExpenses" class="h5 mb-0 font-weight-bold text-gray-800">$0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-credit-card fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-success shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                    Net Balance
+                                </div>
+                                <div id="netBalance" class="h5 mb-0 font-weight-bold text-gray-800">$0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-coins fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card border-left-info shadow h-100 py-2">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                    Active Projects
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold text-gray-800">5</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-folder-open fa-2x text-gray-300"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Section -->
+        <div class="row">
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-primary">Earnings Overview</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:aggregated_income' %}">
+                        <div class="chart-area">
+                            <canvas id="earningsGraph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-danger">Expenses Overview</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:aggregated_expenses' %}">
+                        <div class="chart-area">
+                            <canvas id="expensesGraph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-info">Income by Projects</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:projects-by-income' %}">
+                        <div class="chart-bar">
+                            <canvas id="projectsByIncomePieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-secondary">Earnings by Categories</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:categories-by-income' %}">
+                        <div class="chart-pie">
+                            <canvas id="categoriesByIncomeBarGraph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-danger">Expenses by Projects</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:projects-by-expenses' %}">
+                        <div class="chart-pie">
+                            <canvas id="projectsByExpensesPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12 mb-4">
+                <div class="card shadow">
+                    <div class="card-header py-3">
+                        <h6 class="m-0 font-weight-bold text-warning">Expenses by Categories</h6>
+                    </div>
+                    <div class="card-body" data-api-endpoint="{% url 'api:v1:categories-by-expenses' %}">
+                        <div class="chart-bar">
+                            <canvas id="categoriesByExpensesBarGraph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% block extra_js %}
+        <script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
+        <script src="{% static 'js/index/index.min.js' %}"></script>
+        <script src="{% static 'js/graphs/charts.min.js' %}"></script>
+        <script src="{% static 'js/graphs/earningsGraph.min.js' %}"></script>
+        <script src="{% static 'js/graphs/expensesGraph.min.js' %}"></script>
+        <script src="{% static 'js/graphs/projectsCategoriesCharts.min.js' %}"></script>
+    {% endblock %}
+
+{% endblock %}

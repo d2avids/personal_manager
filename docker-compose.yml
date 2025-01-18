@@ -1,0 +1,14 @@
+volumes:
+  pg_data:
+
+services:
+  db:
+    build:
+      context: .
+      dockerfile: dockerization/Dockerfile-db
+    env_file: .env
+    restart: always
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data

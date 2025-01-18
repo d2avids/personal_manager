@@ -1,0 +1,154 @@
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h4 class="card-title mb-4">Add Transaction</h4>
+        <form id="transactionForm" method="POST" action="{% url 'finances:transactions:add_form' %}">
+            {% csrf_token %}
+
+            <!-- Display non-field errors -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Group Filters: Project, Category, Subcategory -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="{{ form.project.id_for_label }}" class="form-label">
+                        {{ form.project.label }}{% if form.project.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ form.project }}
+                    {% if form.project.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.project.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label for="{{ form.category.id_for_label }}" class="form-label">
+                        {{ form.category.label }}{% if form.category.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    <select id="categorySelect" name="{{ form.category.html_name }}" class="form-control">
+                        {% for value, label in form.category.field.choices %}
+                            <option value="{{ value }}"
+                                    {% if form.category.value == value|stringformat:"s" %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.category.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.category.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label for="{{ form.subcategory.id_for_label }}" class="form-label">
+                        {{ form.subcategory.label }}{% if form.subcategory.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    <select id="subcategorySelect" name="{{ form.subcategory.html_name }}" class="form-control"
+                            {% if not form.category.value %}disabled{% endif %}>
+                        <option value="">---------</option>
+                        {% if form.subcategory.field.choices %}
+                            {% for value, label in form.subcategory.field.choices %}
+                                <option value="{{ value }}"
+                                        {% if form.subcategory.value == value|stringformat:"s" %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                    {% if form.subcategory.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.subcategory.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Group Transaction Details: Currency, Amount, Date -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="{{ form.currency.id_for_label }}" class="form-label">
+                        {{ form.currency.label }}{% if form.currency.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ form.currency }}
+                    {% if form.currency.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.currency.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label for="{{ form.amount.id_for_label }}" class="form-label">
+                        {{ form.amount.label }}{% if form.amount.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ form.amount }}
+                    {% if form.amount.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.amount.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-4">
+                    <label for="{{ form.transaction_datetime.id_for_label }}" class="form-label">
+                        {{ form.transaction_datetime.label }}{% if form.transaction_datetime.field.required %}
+                            <span class="text-danger">*</span>{% endif %}
+                    </label>
+                    {{ form.transaction_datetime }}
+                    {% if form.transaction_datetime.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.transaction_datetime.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Transaction Type -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Transaction Type <span class="text-danger">*</span></label>
+                    <div class="form-check">
+                        <input type="radio" id="income" name="is_income" value="True" class="form-check-input"
+                               {% if form.is_income.value == True %}checked{% endif %}>
+                        <label class="form-check-label" for="income">Income</label>
+                    </div>
+                    <div class="form-check">
+                        <input type="radio" id="expense" name="is_income" value="False" class="form-check-input"
+                               {% if form.is_income.value == False %}checked{% endif %}>
+                        <label class="form-check-label" for="expense">Expense</label>
+                    </div>
+                    {% if form.is_income.errors %}
+                        <div class="text-danger small">
+                            {% for error in form.is_income.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
