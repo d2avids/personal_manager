@@ -44,7 +44,7 @@ class AddProjectView(CreateView):
 
 class AddProjectFormView(AddProjectView):
     template_name = 'finances/projects/project_form.html'
-    success_url = reverse_lazy('finances:transactions')
+    success_url = reverse_lazy('finances:transactions:list')
     extra_context = {
         'title': _('Add Project')
     }

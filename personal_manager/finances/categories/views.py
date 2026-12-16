@@ -71,7 +71,7 @@ class EditCategoryView(UpdateView):
     template_name = 'finances/categories/edit_category.html'
     model = Category
     form_class = CategoryForm
-    success_url = reverse_lazy('finances:categories')
+    success_url = reverse_lazy('finances:categories:list')
     extra_context = {
         'title': _('Edit Category')
     }
@@ -88,7 +88,7 @@ class EditCategoryView(UpdateView):
 class DeleteCategoryView(DeleteView):
     template_name = 'finances/categories/delete_category.html'
     model = Category
-    success_url = reverse_lazy('finances:categories')
+    success_url = reverse_lazy('finances:categories:list')
     extra_context = {
         'title': _('Delete Category')
     }
@@ -149,7 +149,7 @@ class EditSubcategoryView(UpdateView):
     template_name = 'finances/categories/edit_category.html'
     model = Subcategory
     form_class = SubcategoryForm
-    success_url = reverse_lazy('finances:categories')
+    success_url = reverse_lazy('finances:categories:list')
     extra_context = {
         'title': _('Edit Subcategory')
     }
@@ -171,7 +171,7 @@ class EditSubcategoryView(UpdateView):
 class DeleteSubcategoryView(DeleteView):
     template_name = 'finances/categories/delete_category.html'
     model = Category
-    success_url = reverse_lazy('finances:categories')
+    success_url = reverse_lazy('finances:categories:list')
     extra_context = {
         'title': _('Delete Category')
     }
