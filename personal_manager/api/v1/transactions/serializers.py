@@ -1,7 +1,17 @@
 from rest_framework import serializers
 
+from core.currencies import CURRENCIES
 
-class TransactionParamsSerializer(serializers.Serializer):
+
+class CurrencyParamMixin:
+    def validate_currency(self, value: str) -> str:
+        currency = value.upper()
+        if currency not in CURRENCIES:
+            raise serializers.ValidationError(f'Unknown currency: {value}')
+        return currency
+
+
+class TransactionParamsSerializer(CurrencyParamMixin, serializers.Serializer):
     type = serializers.ChoiceField(
         choices=['income', 'expense'],
         default='income',
@@ -26,7 +36,7 @@ class TransactionParamsSerializer(serializers.Serializer):
     )
 
 
-class TransactionsByProjectsParamsSerializer(serializers.Serializer):
+class TransactionsByProjectsParamsSerializer(CurrencyParamMixin, serializers.Serializer):
     type = serializers.ChoiceField(
         choices=['income', 'expense'],
         help_text="Transaction type: 'income' or 'expense'."
@@ -45,7 +55,7 @@ class TransactionsByProjectsParamsSerializer(serializers.Serializer):
     )
 
 
-class TransactionsByCategoriesParamsSerializer(serializers.Serializer):
+class TransactionsByCategoriesParamsSerializer(CurrencyParamMixin, serializers.Serializer):
     type = serializers.ChoiceField(
         choices=['income', 'expense'],
         default='income',

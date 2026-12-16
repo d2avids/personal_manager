@@ -19,6 +19,7 @@ class CurrencyConverterService:
         f"{settings.CURRENCIES_CONVERTER_GET_RATES_ENDPOINT}"
     )
     MAX_RATES_PER_REQUEST = settings.CURRENCIES_CONVERTER_MAX_RATES_PER_REQUEST
+    REQUEST_TIMEOUT = settings.CURRENCIES_CONVERTER_TIMEOUT
 
     @staticmethod
     def _build_conversion_request_body(
@@ -70,13 +71,15 @@ class CurrencyConverterService:
                 headers={
                     settings.CURRENCIES_CONVERTER_API_KEY_HEADER: settings.CURRENCIES_CONVERTER_API_KEY
                 },
+                timeout=cls.REQUEST_TIMEOUT,
             )
             response.raise_for_status()
             rates = response.json()
 
             for tx, converted in zip(chunk, rates):
-                conversion_rate = converted.get('rate')
-                if conversion_rate == '0.0' or conversion_rate is None:
+                raw_rate = converted.get('rate')
+                conversion_rate = decimal.Decimal(str(raw_rate)) if raw_rate is not None else None
+                if not conversion_rate:
                     msg = (
                         f"Could not convert from {converted.get('fromCur')} "
                         f"to {converted.get('toCur')} on {converted.get('date')}"
@@ -85,4 +88,4 @@ class CurrencyConverterService:
                     raise ConversionError(msg)
 
                 tx.currency = to_cur
-                tx.amount = tx.amount * decimal.Decimal(conversion_rate)
+                tx.amount = tx.amount * conversion_rate

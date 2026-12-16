@@ -25,14 +25,11 @@ class TransactionsByProjectsService(BaseTransactionsAggregation):
         )
 
     def get_aggregated_transactions_by_projects(self) -> AggregatedTransactionsByProjectResult:
-        print(f'{self.start_date=}')
-        print(f'{self.end_date=}')
         transactions = Transaction.objects.select_related('project').filter(
             user_id=self._user_id,
             transaction_datetime__range=(self.start_date, self.end_date),
             is_income=self.is_income,
         )
-        print(transactions.filter(project_id=12))
         transactions_bucket = self._to_transaction_bucket(transactions)
         self.converter_class.convert_transactions_per_period(
             transactions_bucket=transactions_bucket,
