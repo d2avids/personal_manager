@@ -4,6 +4,7 @@ from django.core.validators import MinValueValidator, MaxLengthValidator
 from django.utils import timezone
 
 from core.currencies import CURRENCIES
+from core.dto.transactions import TransactionRecord
 
 
 class Project(models.Model):
@@ -133,7 +134,9 @@ class Transaction(models.Model):
         to='finances.Project',
         on_delete=models.PROTECT,
         related_name='transactions',
-        verbose_name=_('Project')
+        verbose_name=_('Project'),
+        blank=True,
+        null=True
     )
     category = models.ForeignKey(
         to='finances.Category',
@@ -171,6 +174,14 @@ class Transaction(models.Model):
         ]
         verbose_name = _('Transaction')
         verbose_name_plural = _('Transactions')
+
+    def to_dto(self) -> TransactionRecord:
+        return TransactionRecord(
+            currency=self.currency,
+            date=self.transaction_datetime,
+            amount=self.amount,
+            project_id=int(self.project_id) if self.project_id else None
+        )
 
     def __str__(self):
         return f"{self.amount} {self.currency}"

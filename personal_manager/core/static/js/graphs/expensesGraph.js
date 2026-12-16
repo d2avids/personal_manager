@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     console.log('Dashboard for Expenses initialized');
 
-    function fetchExpensesChartData(groupBy = 'month', startDate = '', endDate = '') {
+    function fetchExpensesChartData(type = 'expense', groupBy = 'month', startDate = '', endDate = '', currency = '') {
         const expensesCanvas = document.getElementById('expensesGraph');
         const cardBody = expensesCanvas.closest('.card-body[data-api-endpoint]');
         const apiEndpoint = cardBody ? cardBody.dataset.apiEndpoint : null;
@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const params = new URLSearchParams({groupBy, startDate, endDate});
+        const params = new URLSearchParams({type, groupBy, startDate, endDate, currency});
 
         fetch(`${apiEndpoint}?${params.toString()}`)
             .then(response => {
@@ -108,11 +108,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     document.getElementById('applyFilters').addEventListener('click', () => {
-        const groupBy = document.getElementById('grouping').value;
-        const startDate = document.getElementById('startDate').value;
-        const endDate = document.getElementById('endDate').value;
+      const groupBy   = document.getElementById('grouping').value;
+      const startDate = document.getElementById('startDate').value;
+      const endDate   = document.getElementById('endDate').value;
+      const currency  = document.getElementById('currency').value;
 
-        fetchExpensesChartData(groupBy, startDate, endDate);
+      fetchExpensesChartData('expense', groupBy, startDate, endDate, currency);
     });
 
     fetchExpensesChartData();

@@ -20,4 +20,11 @@ uzs_currency = CCY(
     symbol_raw='',
     html=''
 )
+
 CURRENCIES['UZS'] = uzs_currency
+original_rub = CURRENCIES['RUB']
+modified_rub = original_rub._replace(
+    symbol_raw=r"\u20BD",
+    html="&#8381;"
+)
+CURRENCIES['RUB'] = modified_rub

@@ -21,9 +21,10 @@ class TransactionListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        user = self.request.user
         context.update({
-            'projects': Project.objects.all().order_by('name'),
-            'categories': Category.objects.all().order_by('name'),
+            'projects': Project.objects.filter(user=user).order_by('name'),
+            'categories': Category.objects.filter(user=user).order_by('name'),
             'subcategories': self.subcategories,
             'project_id': self.project_id,
             'category_id': self.category_id,
@@ -39,7 +40,8 @@ class TransactionListView(ListView):
         self.type = self.request.GET.get('type', '-1')
 
     def get_queryset(self):
-        queryset = self.model.objects.filter(user=self.request.user).order_by('-transaction_datetime')
+        user = self.request.user
+        queryset = self.model.objects.filter(user=user).order_by('-transaction_datetime')
         self.get_filters()
 
         if self.project_id and self.project_id != '-1':
@@ -73,6 +75,11 @@ class TransactionAddView(CreateView):
             'form_html': form_html
         })
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         form.instance.user = self.request.user
         self.object = form.save()
@@ -92,6 +99,11 @@ class EditTransactionView(UpdateView):
     context_object_name = 'transaction'
     model = Transaction
     success_url = reverse_lazy('finances:transactions:list')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
 
     def get_object(self, queryset=None):
         return get_object_or_404(Transaction, user=self.request.user, pk=self.kwargs.get('transaction_id'))

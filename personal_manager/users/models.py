@@ -2,6 +2,8 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.utils.translation import gettext_lazy as _
 
+from core.currencies import CURRENCIES
+
 
 class UserManager(BaseUserManager):
     def create_superuser(self, email, password=None, first_name=None, last_name=None):
@@ -18,9 +20,12 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    username = None
+
     email = models.EmailField(_("email address"), unique=True)
     currency = models.CharField(
         _("Default Currency"),
+        choices=[(key, key) for key in sorted(CURRENCIES.keys())],
         max_length=3,
         default="USD",
     )

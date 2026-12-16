@@ -11342,3 +11342,19 @@ footer.sticky-footer .copyright {
 body.sidebar-toggled footer.sticky-footer {
   width: 100%;
 }
+
+.bootstrap-select .btn {
+  border: 1px solid #ced4da;
+  background-color: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.bootstrap-select .btn:hover {
+  border-color: #adb5bd;
+}
+
+.bootstrap-select .btn:focus {
+  border-color: #80bdff;
+  box-shadow: 0 0 0 .2rem rgba(0, 123, 255, .25);
+  outline: none;
+}

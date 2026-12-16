@@ -1,3 +1,7 @@
+function getTypeFromId(id) {
+    return id.toLowerCase().includes('income') ? 'income' : 'expense';
+}
+
 function generateInfiniteColors(length) {
     const colors = [];
     for (let i = 0; i < length; i++) {
@@ -40,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ];
 
     // Fetch data and render charts
-    function fetchAndRenderChart(config, groupBy = 'month', startDate = '', endDate = '') {
+    function fetchAndRenderChart(config, groupBy = 'month', startDate = '', endDate = '', currency = '') {
         const canvas = document.getElementById(config.canvasId);
         const cardBody = canvas.closest(`.card-body[${config.endpoint}]`);
         const apiEndpoint = cardBody ? cardBody.dataset.apiEndpoint : null;
@@ -50,8 +54,13 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const params = new URLSearchParams({groupBy, startDate, endDate});
-
+        const params = new URLSearchParams({
+            groupBy,
+            startDate,
+            endDate,
+            type: getTypeFromId(config.canvasId),
+            currency
+        });
         fetch(`${apiEndpoint}?${params.toString()}`)
             .then(response => {
                 if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
@@ -151,8 +160,9 @@ document.addEventListener('DOMContentLoaded', function () {
         const groupBy = document.getElementById('grouping').value;
         const startDate = document.getElementById('startDate').value;
         const endDate = document.getElementById('endDate').value;
+        const currency  = document.getElementById('currency').value;
 
-        chartConfigs.forEach(config => fetchAndRenderChart(config, groupBy, startDate, endDate));
+        chartConfigs.forEach(config => fetchAndRenderChart(config, groupBy, startDate, endDate, currency));
     });
 
     // Initial load for all charts

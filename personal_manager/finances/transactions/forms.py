@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from finances.models import Subcategory, Transaction
+from finances.models import Subcategory, Transaction, Project, Category
 from core.currencies import CURRENCIES
 
 
@@ -36,23 +36,30 @@ class TransactionForm(forms.ModelForm):
             ),
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
 
-        category = None
+        if user:
+            self.fields['project'].queryset = Project.objects.filter(user=user)
+            self.fields['category'].queryset = Category.objects.filter(user=user)
+        else:
+            self.fields['project'].queryset = Project.objects.none()
+            self.fields['category'].queryset = Category.objects.none()
 
-        if self.data:
-            category = self.data.get('category')
-        elif self.initial:
-            category = self.initial.get('category')
+        category_id = None
+        if self.data.get('category'):
+            category_id = self.data.get('category')
+        elif self.initial.get('category'):
+            category_id = self.initial.get('category')
 
-        if category:
-            try:
-                self.fields['subcategory'].queryset = Subcategory.objects.filter(category=category)
-            except Subcategory.DoesNotExist:
-                self.fields['subcategory'].queryset = Subcategory.objects.none()
+        if category_id:
+            self.fields['subcategory'].queryset = Subcategory.objects.filter(
+                category_id=category_id,
+            )
         else:
             self.fields['subcategory'].queryset = Subcategory.objects.none()
+
 
     def clean_currency(self):
         currency = self.cleaned_data['currency'].upper()

@@ -17,26 +17,44 @@
                 <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
             </div>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-lg-4 col-md-6 mb-3">
+                <div class="row mb-3">
+                    <div class="col-lg-6 col-md-6 mb-3">
                         <label for="startDate" class="form-label small">Start Date</label>
-                        <input type="date" id="startDate" class="form-control form-control-sm" placeholder="Start Date">
+                        <input type="date" id="startDate" class="form-control form-control-sm">
                     </div>
-                    <div class="col-lg-4 col-md-6 mb-3">
+                    <div class="col-lg-6 col-md-6 mb-3">
                         <label for="endDate" class="form-label small">End Date</label>
-                        <input type="date" id="endDate" class="form-control form-control-sm" placeholder="End Date">
+                        <input type="date" id="endDate" class="form-control form-control-sm">
                     </div>
-                    <div class="col-lg-4 col-md-6 mb-3">
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-lg-6 col-md-6 mb-3">
                         <label for="grouping" class="form-label small">Group Data By</label>
-                        <select id="grouping" class="form-control form-control-sm">
+                        <select
+                                id="grouping"
+                                class="form-control form-control-sm selectpicker"
+                                data-live-search="true"
+                        >
                             <option value="week">Week</option>
                             <option value="month" selected>Month</option>
                             <option value="quarter">Quarter</option>
                         </select>
                     </div>
+
+                    <div class="col-lg-6 col-md-6 mb-3">
+                        <label for="currency" class="form-label small">Currency</label>
+                        <select
+                                id="currency"
+                                class="form-control form-control-sm selectpicker"
+                                data-live-search="true"
+                        >
+                        </select>
+                    </div>
                 </div>
+
                 <div class="text-end">
-                    <button id="applyFilters" class="btn btn-primary btn-sm">Apply Filters</button>
+                    <button type="button" id="applyFilters" class="btn btn-primary btn-sm">Apply Filters</button>
                 </div>
             </div>
         </div>
@@ -118,77 +136,84 @@
 
         <!-- Graph Section -->
         <div class="row">
+            <!-- Earnings Overview -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-primary">Earnings Overview</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:aggregated_income' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:aggregated-transactions' %}">
                         <div class="chart-area">
                             <canvas id="earningsGraph"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- Expenses Overview -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-danger">Expenses Overview</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:aggregated_expenses' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:aggregated-transactions' %}">
                         <div class="chart-area">
                             <canvas id="expensesGraph"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- Income by Projects -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-info">Income by Projects</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:projects-by-income' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:transactions-by-projects' %}">
                         <div class="chart-bar">
                             <canvas id="projectsByIncomePieChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- Earnings by Categories -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-secondary">Earnings by Categories</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:categories-by-income' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:transactions-by-categories' %}">
                         <div class="chart-pie">
                             <canvas id="categoriesByIncomeBarGraph"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- Expenses by Projects -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-danger">Expenses by Projects</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:projects-by-expenses' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:transactions-by-projects' %}">
                         <div class="chart-pie">
                             <canvas id="projectsByExpensesPieChart"></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-
+            <!-- Expenses by Categories -->
             <div class="col-xl-6 col-lg-12 mb-4">
                 <div class="card shadow">
                     <div class="card-header py-3">
                         <h6 class="m-0 font-weight-bold text-warning">Expenses by Categories</h6>
                     </div>
-                    <div class="card-body" data-api-endpoint="{% url 'api:v1:categories-by-expenses' %}">
+                    <div class="card-body"
+                         data-api-endpoint="{% url 'api:v1:transactions:transactions-by-categories' %}">
                         <div class="chart-bar">
                             <canvas id="categoriesByExpensesBarGraph"></canvas>
                         </div>
@@ -200,7 +225,30 @@
 
     </div>
 
+{% endblock %}
     {% block extra_js %}
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const userCurrency = "{{ user.currency|escapejs }}";
+
+      $('.selectpicker').selectpicker();
+
+      fetch("{% url 'api:v1:core:available-currencies' %}")
+        .then(res => res.json())
+        .then(data => {
+          const $currency = $('#currency');
+
+          $currency.empty();
+          data.forEach(code => {
+            $currency.append(new Option(code, code));
+          });
+
+          $currency.selectpicker('refresh');
+          $currency.selectpicker('val', userCurrency);
+        })
+        .catch(err => console.error('Error loading currencies:', err));
+    });
+    </script>
         <script src="{% static 'vendor/chart.js/Chart.min.js' %}"></script>
         <script src="{% static 'js/index/index.min.js' %}"></script>
         <script src="{% static 'js/graphs/charts.min.js' %}"></script>
@@ -208,5 +256,3 @@
         <script src="{% static 'js/graphs/expensesGraph.min.js' %}"></script>
         <script src="{% static 'js/graphs/projectsCategoriesCharts.min.js' %}"></script>
     {% endblock %}
-
-{% endblock %}
