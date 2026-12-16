@@ -218,3 +218,6 @@ GitHub.sublime-settings
 media/
 .log
 logs
+# Local databases and collected static files
+*.sqlite3
+staticfiles/
