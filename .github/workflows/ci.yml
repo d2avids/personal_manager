@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Dummy values: nothing here is a real secret.
+      SECRET_KEY: ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz
+      DEBUG: "False"
+      POSTGRES_USER: ci
+      POSTGRES_PASSWORD: ci
+      POSTGRES_NAME: ci
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      CURRENCIES_CONVERTER_BASE_API_URL: http://rates.invalid
+      CURRENCIES_CONVERTER_GET_RATES_ENDPOINT: /api/v1/currency-rates/get-rates
+      CURRENCIES_CONVERTER_API_KEY_HEADER: X-API-Key
+      CURRENCIES_CONVERTER_API_KEY: ci
+      CURRENCIES_CONVERTER_MAX_RATES_PER_REQUEST: "100"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "poetry==1.8.3"
+          poetry check --lock
+          poetry install --no-interaction --no-root
+
+      - name: Django system check
+        working-directory: personal_manager
+        run: poetry run python manage.py check
+
+      - name: Migrations are in sync with models
+        working-directory: personal_manager
+        run: poetry run python manage.py makemigrations --check --dry-run
+
+      - name: Tests
+        working-directory: personal_manager
+        run: poetry run python manage.py test

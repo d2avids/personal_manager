@@ -1,0 +1,86 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Automatic deploys only after a successful CI run for a push to main
+    # (never for pull requests); manual runs are always allowed.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOST: ${{ secrets.HOST }}
+      SSH_USER: ${{ secrets.USER }}
+      PROJECT_FOLDER: ${{ secrets.PROJECT_FOLDER }}
+
+    steps:
+      - name: Checkout the commit that passed CI
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          : "${HOST:?secret HOST is not set}"
+          : "${SSH_USER:?secret USER is not set}"
+          : "${PROJECT_FOLDER:?secret PROJECT_FOLDER is not set}"
+          : "${SSH_KEY:?secret SSH_KEY is not set}"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          test -s ~/.ssh/known_hosts || { echo "Could not read the host key of the server" >&2; exit 1; }
+
+      - name: Sync project to server
+        run: |
+          # --delete removes files that were deleted from the repo; excluded
+          # paths (.env) are never touched on the server.
+          rsync -az --delete \
+            --exclude '.git/' --exclude '.env' \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            ./ "$SSH_USER@$HOST:${PROJECT_FOLDER%/}/"
+
+      - name: Build, restart and health check
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$SSH_USER@$HOST" \
+            "PROJECT_FOLDER=$(printf '%q' "$PROJECT_FOLDER") bash -s" <<'SCRIPT'
+          set -euo pipefail
+          cd "$PROJECT_FOLDER"
+          test -f .env || { echo ".env is missing in $PROJECT_FOLDER" >&2; exit 1; }
+          docker network inspect apps >/dev/null 2>&1 || docker network create apps
+
+          docker compose up -d --build --remove-orphans
+          docker image prune -f
+
+          WEB_PORT=$(grep -E '^WEB_PORT=' .env | tail -n 1 | cut -d= -f2- | tr -d "\"' \r" || true)
+          WEB_PORT=${WEB_PORT:-8001}
+          for attempt in $(seq 1 40); do
+            if curl -fsS -o /dev/null "http://127.0.0.1:${WEB_PORT}/healthz/"; then
+              echo "web is healthy on port ${WEB_PORT}"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "web did not become healthy" >&2
+          docker compose ps
+          docker compose logs --tail=100 web
+          exit 1
+          SCRIPT
