@@ -1,7 +1,41 @@
-# Игнорируем все CSS и JS файлы
-*.css
-*.js
+# VCS, CI and editor files
+.git
+.gitignore
+.gitattributes
+.github
+.idea
+.vscode
 
-# Но не игнорируем минифицированные файлы
-!*.min.css
-!*.min.js
+# Secrets and local environments
+.env
+.env.*
+.venv
+venv
+
+# Python and Django artefacts
+**/__pycache__
+**/*.py[cod]
+**/*.sqlite3
+**/staticfiles
+**/media
+**/*.log
+
+# Not needed inside the image
+README.md
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Unminified sources: templates only reference *.min.css / *.min.js
+**/static/**/*.css
+**/static/**/*.js
+!**/static/**/*.min.css
+!**/static/**/*.min.js
+
+# Vendor sources that are never served
+**/static/vendor/**/scss
+**/static/vendor/**/less
+**/static/vendor/fontawesome-free/js
+**/static/vendor/fontawesome-free/svgs
+**/static/vendor/fontawesome-free/sprites
+**/static/vendor/fontawesome-free/metadata

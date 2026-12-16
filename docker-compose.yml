@@ -1,14 +1,65 @@
+name: personal_manager
+
 volumes:
   pg_data:
 
+networks:
+  # Shared with the currency rates API project, which is reachable there as
+  # http://currency-rates-api:8000. Create once: `docker network create apps`.
+  apps:
+    external: true
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
-    build:
-      context: .
-      dockerfile: dockerization/Dockerfile-db
-    env_file: .env
+    image: postgres:17.2-alpine3.20
     restart: always
-    ports:
-      - "${DB_PORT}:5432"
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     volumes:
       - pg_data:/var/lib/postgresql/data
+    networks:
+      - default
+    logging: *logging
+
+  web:
+    build: .
+    env_file: .env
+    environment:
+      # Inside the compose network the database is always db:5432,
+      # whatever DB_HOST / DB_PORT say in .env.
+      DB_HOST: db
+      DB_PORT: "5432"
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8001}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    networks:
+      - default
+      - apps
+    logging: *logging
